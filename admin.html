@@ -126,6 +126,13 @@
         <textarea id="template2cInput" class="template-box" style="height: 260px;"></textarea>
     </div>
 
+    <!-- 動態貼圖 - 分鏡圖 8 句日常台詞 Prompt 模板設定 -->
+    <div class="card">
+        <h2>8-1. 動態貼圖 - 分鏡圖 8 句日常台詞 Prompt 模板</h2>
+        <p class="card-desc">這裡設定動態貼圖-分鏡圖（入口三）上方 8 句日常台詞的預覽 Prompt 模板（支援 {artStyle}、{textColor}、{linesText}）。</p>
+        <textarea id="storyboard8TemplateInput" class="template-box" style="height: 240px;"></textarea>
+    </div>
+
     <!-- 動態貼圖 - 分鏡圖 16幀動作 Prompt 設定 -->
     <div class="card">
         <h2>9. 動態貼圖 - 分鏡圖 16幀動作 Prompt 設定</h2>
@@ -159,7 +166,7 @@
 
 <script src="phrase-picker.js"></script>
 <script>
-    let config = { artStyles: [], subStyles: [], template: "", template2: "", template2a: "", template2b: "", template2c: "", storyboardMaster: "", storyboardFirstStep: "", presets2: {}, phraseLibrary: [] };
+    let config = { artStyles: [], subStyles: [], template: "", storyboard8Template: "", template2: "", template2a: "", template2b: "", template2c: "", storyboardMaster: "", storyboardFirstStep: "", presets2: {}, phraseLibrary: [] };
     let currentSha = "";
 
     const preset2Meta = [
@@ -288,6 +295,7 @@
         });
 
         document.getElementById('templateInput').value = config.template || '';
+        document.getElementById('storyboard8TemplateInput').value = config.storyboard8Template || '';
         document.getElementById('template2aInput').value = config.template2a || '';
         document.getElementById('template2Input').value = config.template2 || '';
         document.getElementById('template2bInput').value = config.template2b || '';
@@ -374,6 +382,7 @@
         }
 
         config.template = document.getElementById('templateInput').value;
+        config.storyboard8Template = document.getElementById('storyboard8TemplateInput').value;
         config.template2a = document.getElementById('template2aInput').value;
         config.template2 = document.getElementById('template2Input').value;
         config.template2b = document.getElementById('template2bInput').value;
