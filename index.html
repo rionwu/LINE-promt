@@ -146,7 +146,7 @@
         .line-item label { display: block; font-size: 0.75rem; color: var(--text-sub); margin-bottom: 4px; font-weight: 600; }
         .line-item input { width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 8px; background: #fff; font-size: 0.9rem; outline: none; }
 
-        .action-btn-wrapper { text-align: center; margin: 30px 0; }
+        .action-btn-wrapper { text-align: center; margin: 30px 0; display: flex; flex-direction: column; align-items: center; gap: 12px; }
         .btn-copy { background: var(--primary-green); color: white; border: none; padding: 12px 32px; font-size: 1.05rem; font-weight: 700; border-radius: 8px; cursor: pointer; }
         .btn-copy.copied { background: var(--success); }
         .btn-gpt {
@@ -172,7 +172,7 @@
             padding: 8px 16px;
             font-size: 0.9rem;
         }
-            .btn-creen {
+        .btn-creen {
             background: #0ea5e9;
             color: #ffffff;
             border: none;
@@ -194,6 +194,16 @@
         .output-card { background: #f1f5f9; border-radius: 12px; padding: 20px; margin-top: 20px; border: 1px solid var(--border-color); }
         .output-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 12px; }
         textarea { width: 100%; height: 260px; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-size: 0.85rem; font-family: monospace; background: #fff; resize: vertical; line-height: 1.5; outline: none; }
+
+        /* 分鏡圖 8 句日常台詞區塊 */
+        .storyboard-8-block {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 28px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
 
         /* 入口三專屬樣式（自動分組工具） */
         .panel-layout {
@@ -259,6 +269,7 @@
             body { padding: 20px 12px; }
             .home-container h1 { font-size: 1.8rem; }
             .header h1 { font-size: 1.6rem; }
+            .color-grid, .selection-grid, .inputs-16-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -359,7 +370,6 @@
         <button class="btn-copy" onclick="copyAndGenerate()">📋 複製 Prompt</button>
         <button class="btn-gpt" onclick="openGptApp()">🤖 開啟 GPT APP</button>
     </div>
-    
 
     <div class="footer">© 2026 StickerFaster. All rights reserved.</div>
 </div>
@@ -474,14 +484,55 @@
         <p>整批貼入動作 Prompt，自動識別分組並一鍵組合複製（不記錄歷史以避免多人錯亂）</p>
     </div>
 
+    <!-- 8 句日常台詞設定區（位於 16幀動作 Prompt 區塊上方） -->
+    <div class="storyboard-8-block">
+        <div class="form-group" style="margin-bottom: 24px;">
+            <label>文字色碼</label>
+            <div class="color-input-wrapper">
+                <div id="text3ColorPicker"></div>
+                <input type="text" id="text3ColorCode" class="color-code-input" value="#424200" oninput="updatePickrFromInput3(this.value)">
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 24px;">
+            <label>畫風</label>
+            <select id="artStyleSelect3" onchange="updateArtPreview3()"></select>
+
+            <div class="custom-art-wrapper" id="customArtWrapper3" style="display:none;">
+                <input type="text" id="customArtInput3" placeholder="請輸入自訂畫風描述…" oninput="buildStoryboard8Prompt()">
+            </div>
+
+            <div class="preview-card" id="artPreviewCard3">
+                <img id="artPreviewImg3" src="" alt="畫風預覽">
+                <p id="artPreviewName3"></p>
+            </div>
+        </div>
+
+        <div class="lines-section" style="margin-bottom: 16px;">
+            <div class="lines-header">8 句日常台詞</div>
+            <div id="picker3"></div>
+            <div class="inputs-16-grid" id="inputsStoryboard8Container"></div>
+        </div>
+
+        <div class="output-card">
+            <h3>預覽 Prompt</h3>
+            <textarea id="storyboard8PromptOutput" readonly></textarea>
+        </div>
+
+        <div class="action-btn-wrapper" style="margin: 20px 0 0;">
+            <button class="btn-copy" onclick="copyStoryboard8Prompt()">📋 複製 Prompt</button>
+            <button class="btn-gpt" onclick="openGptApp()">🤖 開啟 GPT APP</button>
+        </div>
+    </div>
+
     <!-- 16幀動作 Prompt 區塊 -->
     <div class="output-card" style="margin-top: 0; margin-bottom: 28px; background: #ffffff; border: 2px solid var(--primary-indigo);">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
             <h3 style="color: var(--primary-indigo); font-size: 1.1rem; margin-bottom: 0;">🎬 16幀動作 Prompt</h3>
             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-            <button class="btn-copy" id="btnCopyFirstStep" onclick="copyStoryboardFirstStep()" style="padding: 8px 18px; font-size: 0.9rem;">📋 一鍵複製 16幀動作 Prompt</button>
-            <button class="btn-gpt sm" onclick="openGptApp()">🤖 開啟 GPT APP</button>
-        </div>
+                <button class="btn-copy" id="btnCopyFirstStep" onclick="copyStoryboardFirstStep()" style="padding: 8px 18px; font-size: 0.9rem;">📋 一鍵複製 16幀動作 Prompt</button>
+                <button class="btn-gpt sm" onclick="openGptApp()">🤖 開啟 GPT APP</button>
+            </div>
         </div>
         <textarea id="storyboardFirstStepInput" readonly style="height: 140px; background: #f8fafc;"></textarea>
     </div>
@@ -518,13 +569,11 @@
 
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; flex-wrap: wrap; gap: 8px;">
         <h2 style="font-size: 1.15rem; color: #0f172a;">3️⃣ 自動分組結果與一鍵複製</h2>
-         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-        <button onclick="clearBatchInput()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem;font-weight:600;">清空輸入
-        </button>
-        <a href="https://www.creen.ai/zh-Hant" target="_blank" rel="noopener noreferrer" class="btn-creen">🌐 前往 Creen.ai</a>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <button onclick="clearBatchInput()" style="background:#ef4444; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem;font-weight:600;">清空輸入</button>
+            <a href="https://www.creen.ai/zh-Hant" target="_blank" rel="noopener noreferrer" class="btn-creen">🌐 前往 Creen.ai</a>
         </div>
     </div>
-        
 
     <div class="grid-container" id="resultGrid"></div>
 
@@ -545,11 +594,37 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
+    function openGptApp() {
+        const ua = navigator.userAgent || navigator.vendor || window.opera || '';
+        const isAndroid = /Android/i.test(ua);
+        const isIOS = /iPad|iPhone|iPod/.test(ua);
+        const webUrl = 'https://chatgpt.com/';
+
+        if (isAndroid) {
+            const intentUrl = 'intent://chatgpt.com/#Intent;scheme=https;package=com.openai.chatgpt;S.browser_fallback_url=' + encodeURIComponent(webUrl) + ';end';
+            window.location.href = intentUrl;
+            return;
+        }
+
+        if (isIOS) {
+            const now = Date.now();
+            window.location.href = 'chatgpt://';
+            setTimeout(() => {
+                if (Date.now() - now < 2200) {
+                    window.open(webUrl, '_blank', 'noopener,noreferrer');
+                }
+            }, 1200);
+            return;
+        }
+
+        window.open(webUrl, '_blank', 'noopener,noreferrer');
+    }
+
     // 原有系統設定與邏輯
-    let config = { artStyles: [], subStyles: [], template: "", template2: "", template2a: "", template2b: "", template2c: "", storyboardMaster: "", storyboardFirstStep: "", presets2: {}, phraseLibrary: [] };
+    let config = { artStyles: [], subStyles: [], template: "", storyboard8Template: "", template2: "", template2a: "", template2b: "", template2c: "", storyboardMaster: "", storyboardFirstStep: "", presets2: {}, phraseLibrary: [] };
     let currentCategory = '可愛療癒系';
-    let bgPickr, textPickr, textPickr2;
-    let picker1, picker2;
+    let bgPickr, textPickr, textPickr2, textPickr3;
+    let picker1, picker2, picker3;
     const CUSTOM_ART_VALUE = '__custom__';
 
     const presets = {
@@ -571,6 +646,7 @@
     const defaultTemplateA2 = `請依照提供的照片跟風格，設計出適合做LINE貼圖的圖像...`;
     const defaultTemplateB2 = `為這張圖片裡的每一個角色設計6秒的動作表情...`;
     const defaultTemplate2 = `@創作圖像 以這個角色為我的角色...`;
+    const defaultStoryboard8Template = `@創作圖像 以這個角色為我的角色。請用 [我的角色] 生成一張適合製作貼圖的 4X2 貼圖圖板。\n\n基本規格：\n- 畫布尺寸：1:1\n- 排版方式：4X2，共 8 格。\n- 8 張貼圖需從左到右、從上到下排列。\n- 每格尺寸固定為 370×370 px。\n- 8 張貼圖需從左到右、從上到下排列。\n- 每張貼圖都必須完整位於各自格子中，不可互相重疊。\n- 每格主體與文字共佔中央約 70%～74%，四周至少 13%～15% 留白；圖文、道具、陰影與裝飾皆不可跨格。\n- 格與格之間保留明顯白色空間，不要畫格線。\n\n角色一致性：\n- 每一格都是同一角色的不同表情、動作或日常情境。\n- 角色必須保持同一造型、同一配色、同一畫風與同一線條風格。\n- 不要讓角色在不同格子中變成不同角色。\n- 角色畫風：{artStyle}\n\n背景與畫面限制：\n- 背景顏色使用去背PNG檔\n- 不要發光效果。\n- 不要陰影光暈。\n- 不要加入 Logo、浮水印、編號、格線或多餘裝飾。\n- 禁止畫分隔線，讓背景是完全的純色。\n\n去背用外輪廓要求：\n- 每一格角色都必須有清楚、深色、完整連續且閉合的外輪廓線。\n- 外輪廓必須方便後續去背辨識。\n- 耳朵、頭頂、臉部、手腳、尾巴、衣服與道具外緣都必須被線條完整包住。\n- 不能缺邊、斷線、漏邊或開口。\n- 即使是半身、近景或胸像構圖，角色可見的底部邊緣也必須自然封口，不能直接消失在白色背景中。\n- 人物的外框均需添加約 8px 的白色框線,不是對話框。\n\n文字要求：\n- 每格可以加入對應台詞文字。\n- 文字必須清楚、不要太小。\n- 文字必須完整位於該格內。\n- 文字不得跨格。\n- 文字不得被裁切。\n- 文字不得碰到畫布邊緣。\n- 文字顏色使用色碼{textColor}。\n- 確保文字在任何背景色都清晰易讀。\n- 不添加任何額外的標誌或浮水印。\n- 每格的文字位置只依上方選擇與逐格標註執行；不得附加其他位置規則。長句只可在指定區域換行或縮小整體圖文。\n\n文字與角色距離：\n- 文字不得覆蓋、壓住、穿過、遮擋或切到角色本體。\n- 文字不得壓在線條上造成角色缺口。\n- 文字必須放在角色外部的空白區域。\n- 文字必須與角色外輪廓保持明顯距離。\n- 文字不能碰到耳朵、頭頂、臉、手、腳、尾巴、衣服、道具或任何外輪廓線。\n- 若空間不足，請縮小文字或調整角色位置，不能讓文字壓在角色身上。\n\nText: everyday Chinese phrases, in a cute handwritten style with ink splash accents.，並設計每一格的表情、動作與文字： \n\n請依照 4X2 排版順序，從左到右、從上到下，讓每一句台詞對應一格貼圖。每格可以加入對應台詞文字，但文字必須清楚、不要太小、不要超出該格範圍。\n\n8 句日常台詞內容：\n{linesText}`;
 
     let parsedGroups = [];
 
@@ -581,13 +657,18 @@
             loadArtStyles();
             loadSubStyles();
             loadArtStyles2();
+            loadArtStyles3();
             buildPrompt();
             buildAllPrompts2();
+            buildStoryboard8Prompt();
             initStoryboardData();
             if (picker1) picker1.refresh();
             if (picker2) picker2.refresh();
+            if (picker3) picker3.refresh();
         } catch (e) {
             console.warn('讀取 data.json 失敗，使用預設值。');
+            loadArtStyles3();
+            buildStoryboard8Prompt();
             initStoryboardData();
         }
     }
@@ -596,9 +677,12 @@
         initPickr();
         render16Inputs();
         render8Inputs();
+        renderStoryboard8Inputs();
         initPickers();
         applyPreset('daily');
         applyPreset2('daily');
+        loadArtStyles3();
+        buildStoryboard8Prompt();
         fetchConfig();
     }
 
@@ -626,20 +710,32 @@
                 buildAllPrompts2();
             }
         });
+
+        picker3 = PhrasePicker.create({
+            mountId: 'picker3', count: 8,
+            getLibrary: () => config.phraseLibrary,
+            onChange: (arr) => {
+                for (let i = 1; i <= 8; i++) document.getElementById(`line3_${i}`).value = arr[i - 1] || '';
+                buildStoryboard8Prompt();
+            }
+        });
     }
 
     function onLineInput1() { buildPrompt(); if (picker1) picker1.setLines(readLines('line_', 16)); }
     function onLineInput2() { buildAllPrompts2(); if (picker2) picker2.setLines(readLines('line2_', 9)); }
+    function onLineInput3() { buildStoryboard8Prompt(); if (picker3) picker3.setLines(readLines('line3_', 8)); }
 
     function initPickr() {
         const pickrConfig = { theme: 'nano', components: { preview: true, opacity: false, hue: true, interaction: { hex: true, input: true, save: true } } };
         bgPickr = Pickr.create({ el: '#bgColorPicker', default: '#49FF07', ...pickrConfig });
         textPickr = Pickr.create({ el: '#textColorPicker', default: '#424200', ...pickrConfig });
         textPickr2 = Pickr.create({ el: '#text2ColorPicker', default: '#424200', ...pickrConfig });
+        textPickr3 = Pickr.create({ el: '#text3ColorPicker', default: '#424200', ...pickrConfig });
 
         bgPickr.on('change', (color) => { document.getElementById('bgColorCode').value = color.toHEXA().toString(); buildPrompt(); });
         textPickr.on('change', (color) => { document.getElementById('textColorCode').value = color.toHEXA().toString(); buildPrompt(); });
         textPickr2.on('change', (color) => { document.getElementById('text2ColorCode').value = color.toHEXA().toString(); buildAllPrompts2(); });
+        textPickr3.on('change', (color) => { document.getElementById('text3ColorCode').value = color.toHEXA().toString(); buildStoryboard8Prompt(); });
     }
 
     function updatePickrFromInput(type, val) {
@@ -653,6 +749,11 @@
     function updatePickrFromInput2(val) {
         if (/^#[0-9A-F]{6}$/i.test(val) && textPickr2) textPickr2.setColor(val);
         buildAllPrompts2();
+    }
+
+    function updatePickrFromInput3(val) {
+        if (/^#[0-9A-F]{6}$/i.test(val) && textPickr3) textPickr3.setColor(val);
+        buildStoryboard8Prompt();
     }
 
     function render16Inputs() {
@@ -673,6 +774,17 @@
             const div = document.createElement('div');
             div.className = 'line-item';
             div.innerHTML = `<label>台詞 ${i}</label><input type="text" id="line2_${i}" oninput="onLineInput2()">`;
+            container.appendChild(div);
+        }
+    }
+
+    function renderStoryboard8Inputs() {
+        const container = document.getElementById('inputsStoryboard8Container');
+        container.innerHTML = '';
+        for (let i = 1; i <= 8; i++) {
+            const div = document.createElement('div');
+            div.className = 'line-item';
+            div.innerHTML = `<label>台詞 ${i}</label><input type="text" id="line3_${i}" oninput="onLineInput3()">`;
             container.appendChild(div);
         }
     }
@@ -727,6 +839,73 @@
             }
         }
         buildAllPrompts2();
+    }
+
+    function loadArtStyles3() {
+        const select = document.getElementById('artStyleSelect3');
+        select.innerHTML = '';
+        (config.artStyles || []).forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.name; opt.dataset.img = item.img; opt.textContent = item.name;
+            select.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = CUSTOM_ART_VALUE; customOpt.textContent = '✏️ 自訂畫風…';
+        select.appendChild(customOpt);
+        updateArtPreview3();
+    }
+
+    function updateArtPreview3() {
+        const select = document.getElementById('artStyleSelect3');
+        const wrapper = document.getElementById('customArtWrapper3');
+        const previewCard = document.getElementById('artPreviewCard3');
+        if (select.value === CUSTOM_ART_VALUE) {
+            wrapper.style.display = 'block'; previewCard.style.display = 'none';
+        } else {
+            wrapper.style.display = 'none'; previewCard.style.display = 'block';
+            const selectedOpt = select.options[select.selectedIndex];
+            if (selectedOpt) {
+                document.getElementById('artPreviewImg3').src = selectedOpt.dataset.img || '';
+                document.getElementById('artPreviewName3').textContent = selectedOpt.value;
+            }
+        }
+        buildStoryboard8Prompt();
+    }
+
+    function getArtStyleValue3() {
+        const select = document.getElementById('artStyleSelect3');
+        if (select.value === CUSTOM_ART_VALUE) return document.getElementById('customArtInput3').value || '（尚未輸入自訂畫風）';
+        return select.value || '未選擇';
+    }
+
+    function buildStoryboard8Prompt() {
+        const textClr = document.getElementById('text3ColorCode').value || '#424200';
+        const art = getArtStyleValue3();
+        let linesList = [];
+        for (let i = 1; i <= 8; i++) {
+            linesList.push(`${i}. ${document.getElementById(`line3_${i}`).value || ''}`);
+        }
+        let tpl = config.storyboard8Template;
+        if (!tpl) {
+            tpl = (config.template || defaultStoryboard8Template)
+                .replace(/4×4/g, '4X2')
+                .replace(/16\s*張貼圖/g, '8 張貼圖')
+                .replace(/16\s*句日常台詞/g, '8 句日常台詞')
+                .replace(/^\s*-\s*角色風格：\{subStyle\}\s*\n?/gm, '');
+        }
+        let res = tpl
+            .replace(/4×4/g, '4X2')
+            .replace(/16\s*張貼圖/g, '8 張貼圖')
+            .replace(/16\s*句日常台詞/g, '8 句日常台詞')
+            .replace(/^\s*-\s*角色風格：\{subStyle\}\s*\n?/gm, '')
+            .replace(/{artStyle}/g, art)
+            .replace(/{textColor}/g, textClr)
+            .replace(/{linesText}/g, linesList.join('\n'));
+        document.getElementById('storyboard8PromptOutput').value = res;
+    }
+
+    function copyStoryboard8Prompt() {
+        copyGeneric('storyboard8PromptOutput');
     }
 
     function switchCategory(cat, btn) {
@@ -866,13 +1045,9 @@
         let currentGroup = null;
         let hasExplicitGroupHeaders = false;
 
-        // 支援【第一組｜不想上班】、【第1組】、第1組、組1、Group 1 等明確組別標題
         const explicitGroupRegex = /^\s*(?:【[^】]*組[^】]*】|\[\s*(?:第\s*\d+\s*組|組\s*\d+|group\s*\d+)[^\]]*\]|(?:第\s*[一二三四五六七八九十百\d]+\s*組|組\s*[一二三四五六七八九十百\d]+|group\s*\d+)\s*[:：|｜.、．\-\)]?.*)$/i;
-
-        // 組內子幀編號，例如 01：...、16：...
         const frameNumberRegex = /^\s*(\d{1,2})\s*[:：.、．\-\)]\s*(.*)$/;
 
-        // 先掃描全文是否包含明確的組別標題
         for (let i = 0; i < lines.length; i++) {
             if (explicitGroupRegex.test(lines[i].trim())) {
                 hasExplicitGroupHeaders = true;
@@ -887,7 +1062,6 @@
             const explicitMatch = explicitGroupRegex.test(trimmed);
             const frameMatch = trimmed.match(frameNumberRegex);
 
-            // 1. 遇到明確組別標題（例如【第一組｜不想上班】）-> 建立新分組
             if (explicitMatch) {
                 if (currentGroup && currentGroup.fullText.trim()) {
                     groups.push({
@@ -902,7 +1076,6 @@
                 continue;
             }
 
-            // 2. 如果全文有明確組別標題，遇到 01~16 幀編號一律併入目前組別，不會另開新組
             if (hasExplicitGroupHeaders) {
                 if (!currentGroup) {
                     if (trimmed) {
@@ -914,13 +1087,11 @@
                 continue;
             }
 
-            // 3. 若全文沒有明確組別標題，則改以 01~16 序列做智慧切分（同一組內的 01~16 保留在同一組）
             if (frameMatch) {
                 const numVal = parseInt(frameMatch[1], 10);
                 if (!currentGroup) {
                     currentGroup = { title: trimmed, fullText: line };
                 } else if (numVal === 1 && currentGroup.fullText.includes('\n')) {
-                    // 同一組內再次出現 01：，視為進入該組細部幀敘述，不另開分組
                     currentGroup.fullText += '\n' + line;
                 } else if (numVal >= 2 && numVal <= 16) {
                     currentGroup.fullText += '\n' + line;
@@ -936,7 +1107,6 @@
                 continue;
             }
 
-            // 4. 一般行（含空行）
             if (currentGroup) {
                 currentGroup.fullText += '\n' + line;
             } else if (trimmed) {
